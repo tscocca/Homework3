@@ -1,0 +1,301 @@
+---
+title: "Homework3"
+format: html
+editor: visual
+---
+
+## Homework 3 - more Programming in Base R
+
+Theresa Scocca\
+Homework 3\
+ST 558 - Data Science for Statisticians\
+Due 10 September 2025
+
+## Set up
+
+Read in the provided data file.
+
+```{r}
+load("hw2_list.rda")
+```
+
+## Task 1: Control Flow Practice
+
+Characterize the blood pressure measurements as optimal (≤ 120), borderline (120 \< bp ≤ 130), and high (\> 130).
+
+1.  Create a new column in each data frame called status.
+
+```{r}
+bp_list$treatment$status <- character(20)
+bp_list$placebo$status <- character(10)
+```
+
+2.  Create a for loop using if/then/else logic to create values in the status column of the treatment data frame.
+
+```{r}
+for (i in 1:nrow(bp_list[[1]])) 
+if ((bp_list$treatment$post_bp[i] > 130) == 1) {
+  bp_list$treatment$status[i] = c("high")
+} else if ((bp_list$treatment$post_bp[i] > 120) == 1) {
+  bp_list$treatment$status[i] = c("borderline")
+} else if ((bp_list$treatment$post_bp[i] >= 0) == 1) {
+  bp_list$treatment$status[i] = c("optimal")
+}
+print(bp_list[[1]])
+```
+
+3.  Create a for loop using if/then/else logic to create values in the status column of the placebo data frame.
+
+```{r}
+for (i in 1:nrow(bp_list[[2]])) 
+if ((bp_list$placebo$post_bp[i] > 130) == 1) {
+  bp_list$placebo$status[i] = c("high")
+} else if ((bp_list$placebo$post_bp[i] > 120) == 1) {
+  bp_list$placebo$status[i] = c("borderline")
+} else if ((bp_list$placebo$post_bp[i] >= 0) == 1) {
+  bp_list$placebo$status[i] = c("optimal")
+}
+print(bp_list[[2]])
+```
+
+## Task 2: Function Writing
+
+TEST CODE
+
+```{r}
+summarizer <- function(dframe) {
+#create data frames to use in code
+dframe1 <- dframe$treatment
+dframe2 <- dframe$placebo
+
+#Calculate summary statistics for treatment data frame
+summary_df_treatment <- data.frame(stat = character(),
+                                Min = numeric(),
+                                Q1 = numeric(),
+                                Median = numeric(),
+                                Mean = numeric(),
+                                Q3 = numeric(),
+                                Max = numeric())
+summary_df_treatment
+
+for (i in seq_along(dframe1)[2:4]) {
+  summary_df_treatment[i-1, ] <- c(colnames(dframe1[i]),
+                                  summary(dframe1[ ,i]))
+}
+summary_df_treatment
+
+#Rename rows in summary treatment data frame
+print(rownames(summary_df_treatment))
+new_row_names <- c("pre_treatment", "post_treatment", "diff_treatment")
+rownames(summary_df_treatment) <- new_row_names
+print(summary_df_treatment)
+
+#Calculate summary statistics for placebo data frame
+summary_df_placebo <- data.frame(stat = character(),
+                                Min = numeric(),
+                                Q1 = numeric(),
+                                Median = numeric(),
+                                Mean = numeric(),
+                                Q3 = numeric(),
+                                Max = numeric())
+summary_df_placebo
+
+for (i in seq_along(dframe2)[2:4]) {
+  summary_df_placebo[i-1, ] <- c(colnames(dframe2[i]),
+                                  summary(dframe2[ ,i]))
+}
+summary_df_placebo
+
+#Rename rows in summary placebo data frame
+print(rownames(summary_df_placebo))
+new_row_names <- c("pre_placebo", "post_placebo", "diff_placebo")
+rownames(summary_df_placebo) <- new_row_names
+print(summary_df_placebo)
+
+#Combine resulting statistics into single data frame
+combined_summary_df <- rbind(summary_df_treatment, summary_df_placebo)
+print(combined_summary_df)
+
+#Create vectors from combined data frame
+statnames <- rownames(combined_summary_df)
+
+#I was not able to accomplish creating vectors for the stats values and then assigning names. I got stuck trying to establish a working loop.
+#my_fun <- get(stat)
+#result <- my_fun(combined_summary_df)
+#print(result)
+}
+```
+
+```{r}
+summarizer(bp_list)
+```
+
+##Code from Homework 2
+This will allow me to test my function.
+
+## Task 1: Basic Vector Practice
+
+1.  Create the names I will use for each element in the the vectors I'll create. Though I wrote this chunk at Step 2 of the instructions, I moved it to the top so I could add the name assigning to the chunk where I created each vector.
+
+```{r}
+subject_names <- c(paste("Subject", 1:20, sep = "_"))
+```
+
+2.  Create 2 vectors containing the subject data provided.
+
+*Create the pre-treatment vector. At Step 2 of the instructions, I added code to the chunk to assign names to the elements.*
+
+```{r}
+Pre <- c(120, 151, 125, 126, 115, 132, 132, 129, 134, 139, 127, 122, 127, 135, 133, 128, 147, 138, 140, 132)
+names(Pre) <- subject_names
+print(Pre)
+```
+
+*Create the post-treatment vector. At Step 2 of the instructions, I added code to the chunk to assign names to the elements.*
+
+```{r}
+Post <- c(127, 145, 135, 122, 115, 122, 123, 126, 126, 129, 132, 146, 120, 114, 121, 120, 128, 120, 133, 115)
+names(Post) <- subject_names
+print(Post)
+```
+
+3.  Calculate the change in blood pressure for each subject.
+
+```{r}
+bp_change <- Pre - Post
+print(bp_change)
+```
+
+4.  Calculate the average decrease in blood pressure across all subjects.
+
+```{r}
+mean(bp_change)
+```
+
+5.  Identify the subjects who experienced a decrease in blood pressure after treatment.
+
+```{r}
+which(bp_change > 0)
+```
+
+6.  Subset a new vector containing only the subjects who had a decrease, or positive change, in their blood pressure.
+
+```{r}
+only_positives <- bp_change[bp_change > 0]
+print(only_positives)
+```
+
+7.  Calculate the average decrease in blood pressure for only the subset of subjects in which the blood pressure decreased.
+
+```{r}
+mean(only_positives)
+```
+
+## Task 2: Basic Data Frame practice
+
+1.  Create a data frame with four columns that show the subject, pre-treatment bp value, post-treatment bp value, and change in blood pressure.
+
+```{r}
+bp_dataframe <- data.frame(pre_bp = Pre, post_bp = Post, diff_bp = bp_change)
+print(bp_dataframe)
+```
+
+2.  Show only the rows of this data frame for the subjects with a negative change in blood pressure, ie, increase in blood pressure.
+
+```{r}
+bp_dataframe[bp_dataframe$diff_bp < 0,]
+```
+
+3.  Add a column (named bp_120) indicating TRUE (1) when the post-treatment blood pressure is \<120 and FALSE (0) when the post-treatment blood pressure is \>120.
+
+```{r}
+bp_dataframe2 <- data.frame(pre_bp = Pre, post_bp = Post, diff_bp = bp_change, bp_120 = c(bp_dataframe$post_bp < 120))
+print(bp_dataframe2)
+```
+
+4.  Print out final data frame using kritr::kable(x) function
+
+```{r}
+knitr::kable(bp_dataframe2)
+```
+
+## Task 3: List Practice
+
+1.  Create a data frame containing the data from placebo-treated subjects.
+
+*Create the names to be used for the placebo subject vectors.*
+
+```{r}
+subject_names_placebo <- c(paste("Subject", 1:10, sep = "_"))
+```
+
+*Create a pre-treatment vector for the placebo subjects.*
+
+```{r}
+Pre_placebo <- c(138, 135, 147, 117, 152, 134, 114, 121, 131, 130)
+names(Pre_placebo) <- subject_names_placebo
+print(Pre_placebo)
+```
+
+*Create a post-treatment vector for the placebo subjects.*
+
+```{r}
+Post_placebo <- c(105, 136, 123, 130, 134, 143, 135, 139, 120, 124)
+names(Post_placebo) <- subject_names_placebo
+print(Post_placebo)
+```
+
+*Calculate the change in blood pressure for each subject.*
+
+```{r}
+bp_change_placebo <- Pre_placebo - Post_placebo
+print(bp_change_placebo)
+```
+
+*Create the placebo subject data frame, including adding a column (named bp_120_placebo) indicating TRUE (1) when the post-treatment blood pressure is \<120 and FALSE (0) when the post-treatment blood pressure is \>120.*
+
+```{r}
+bp_dataframe_placebo <- data.frame(pre_bp = Pre_placebo, post_bp = Post_placebo, diff_bp = bp_change_placebo, bp_120_placebo = c(Post_placebo < 120))
+print(bp_dataframe_placebo)
+```
+
+2.  Create a list with 2 elements, one containing the data frame created for each group of subjects.
+
+```{r}
+list_bp_data <- list(treatment = bp_dataframe2, placebo = bp_dataframe_placebo)
+print(list_bp_data)
+```
+
+3.  Access the first list element, treatment, using 3 different types of syntax.
+
+*Syntax 1*
+
+```{r}
+list_bp_data[1]
+```
+
+*Syntax 2*
+
+```{r}
+list_bp_data[[1]]
+```
+
+*Syntax 3*
+
+```{r}
+list_bp_data$treatment
+```
+
+4.  Access the pre_bp column of the placebo data frame from the created list using one line of code.
+
+```{r}
+list_bp_data[[2]][4]
+```
+
+## Test function using previous data frames.
+
+```{r}
+#
+#summarizer(list_bp_data)
+#I tried to call my list of data frames from homework 2, but I had issues with the extra bp_120 columns. I'm thinking this means something isn't quite right with something in my code for the summary function up top.
+```
